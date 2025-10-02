@@ -1,52 +1,83 @@
 <?php
     namespace app\controllers;
     use app\models\PersonaModel;
-    use lib\Database;
     
     class CrudController{
+      
         public function index(){
-            return $this->view("InicioView", ["titulo"=>"Inicio"]);
+            
+            $personas = PersonaModel::getPersonas();
+            return $this->view("InicioView", ["titulo" => "Listado de Personas", "personas" => $personas]);
         }
 
+        
         public function add(){
-            $reg_email = '#^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}#';
-            if(!preg_match($reg_email, trim($_POST['correo']))){
-                return $this->view("InicioView", ["titulo"=>"Inicio","error"=>"Error el email no cumple los requisitos"]);
-            }
-            $persona = array("nombre"=>$_POST['nombre'],"correo"=>trim($_POST['correo']),"edad"=>$_POST['edad'],"genero"=>$_POST['genero']);
+
+            $persona = array(
+                "nombre" => $_POST['nombre'],
+                "teléfono" => (int)$_POST['teléfono'], 
+                
+                "fecha de nacimiento" => $_POST['fecha_de_nacimiento'], 
+                "dirección" => $_POST['dirección']
+            );
+            
             if(PersonaModel::addPersona($persona)){
-                header("Location: /mvc_clase/public");
+                
+                header("Location: /MVC_Ejercicio2/public"); 
+                exit(); 
             }
-            return $this->view("InicioView", ["titulo"=>"Error","error"=>"Ocurrio un error al añadir a la persona"]);
+            
+            return $this->view("InicioView", ["titulo" => "Error", "error" => "Ocurrió un error al añadir a la persona"]);
         }
 
+        /**
+         * Elimina una persona por su identificador (nombre).
+         * @param string $id El identificador (nombre) de la persona a eliminar.
+         */
         public function delete($id){
             if(PersonaModel::deletePersona($id)){
-                header("Location: /mvc_clase/public");
+                header("Location: /MVC_Ejercicio2/public");
+                exit();
             }
-            return $this->view("InicioView", ["titulo"=>"Error","error"=>"Ocurrio un error al eliminar la persona"]);
+            return $this->view("InicioView", ["titulo" => "Error", "error" => "Ocurrió un error al eliminar la persona"]);
         }
 
+        /**
+         * Muestra la persona para su edición.
+         * @param string $id El identificador (nombre) de la persona a editar.
+         */
         public function edit($id){
             $persona = PersonaModel::getPersonaById($id);
-            if(isset($persona)){
-                return $this->view("InicioView", ["titulo"=>"Inicio","persona"=>$persona]);
+            if($persona !== null){
+                
+                return $this->view("InicioView", ["titulo" => "Editar Persona", "persona" => $persona]);
             }
-            return $this->view("InicioView", ["titulo"=>"Error","error"=>"Ocurrio un error al obtener la persona"]);
+           
+            return $this->view("InicioView", ["titulo" => "Error", "error" => "Ocurrió un error al obtener la persona para edición o no fue encontrada"]);
         }
 
+
         public function editSendchanges(){
-            $id = $_POST['id'];
-            $reg_correo = "#^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}#";
-            if(!preg_match($reg_correo, trim($_POST['correo']))){
-                return $this->view("InicioView", ["titulo"=>'error',"error"=>'Error correo incorrecto']);
-            }
-            $persona = array('nombre'=>$_POST['nombre'],'edad'=>$_POST['edad'],'genero'=>$_POST['genero'],'correo'=>$_POST['correo']);
+            
+            $id = $_POST['id_original']; 
+            
+            
+            $persona = array(
+                'nombre' => $_POST['nombre'],
+                'teléfono' => (int)$_POST['teléfono'],
+                
+                'fecha de nacimiento' => $_POST['fecha_de_nacimiento'], 
+                'dirección' => $_POST['dirección']
+            );
+            
+            
             if(PersonaModel::editPersona($id, $persona)){
-                header('Location: /mvc_clase/public');
+                header('Location: /MVC_Ejercicio2/public');
+                exit();
             }
-            return $this->view("InicioView", ["titulo"=>'error',"error"=>'Error al editar la persona']);
+            return $this->view("InicioView", ["titulo" => 'Error', "error" => 'Error al editar la persona']);
         }
+
 
         public function view($vista, $data = []){
             if(file_exists("../app/views/".$vista.".php")){
@@ -57,7 +88,7 @@
                 return $content;
             }
             else{
-                echo "Archivo no econtrado... (../views/$vista.php)";
+                echo "Archivo de vista no encontrado... (../views/$vista.php)";
             }
         }
     }
